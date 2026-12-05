@@ -7,6 +7,7 @@ import { UpgradeScene } from './scenes/UpgradeScene';
 import { PauseScene } from './scenes/PauseScene';
 import { EndScene } from './scenes/EndScene';
 import { PALETTE } from './art/palette';
+import { DEBUG } from './systems/settingsStore';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -29,5 +30,5 @@ const game = new Phaser.Game({
 
 game.events.once(Phaser.Core.Events.READY, () => document.getElementById('boot')?.remove());
 
-// Keep the window reachable from the console in debug builds.
-if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;
+// Reachable from the console (and the smoke test) in debug mode.
+if (DEBUG) (window as unknown as { game: Phaser.Game }).game = game;

@@ -26,6 +26,8 @@ export class UpgradeScene extends Phaser.Scene {
   }
 
   create(): void {
+    // Draw above the HUD.
+    this.scene.bringToTop();
     const { width, height } = this.scale;
     // Ignore input for a moment so a held fire button doesn't pick by accident.
     this.readyAt = this.time.now + 450;

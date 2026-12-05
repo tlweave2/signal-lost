@@ -69,7 +69,8 @@ export class Sfx {
   }
 
   private tone(type: OscillatorType, f0: number, f1: number, dur: number, peak: number, bus?: AudioNode, delay = 0) {
-    const ctx = this.ctx!;
+    const ctx = this.ctx;
+    if (!ctx) return;
     const t = ctx.currentTime + delay;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
@@ -83,7 +84,8 @@ export class Sfx {
   }
 
   private burst(dur: number, peak: number, filterType: BiquadFilterType, f0: number, f1: number, q = 1, delay = 0) {
-    const ctx = this.ctx!;
+    const ctx = this.ctx;
+    if (!ctx) return;
     const t = ctx.currentTime + delay;
     const src = ctx.createBufferSource();
     src.buffer = this.noise;

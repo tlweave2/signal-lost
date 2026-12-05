@@ -565,7 +565,7 @@ export class GameScene extends Phaser.Scene {
     if (working && workingTower?.final) {
       this.trickleTimer -= dt;
       if (this.trickleTimer <= 0) {
-        this.trickleTimer = this.cfg.mode === 'full' ? 2.2 : 2.8;
+        this.trickleTimer = this.cfg.mode === 'full' ? 2.4 : 3.4;
         const kinds = unlockedKinds(this.onlineCount(), this.cfg.mode === 'full');
         this.queueSpawn(this.rng.pick(kinds.filter((k) => k !== 'carrier')), workingTower, 0);
       }
@@ -605,6 +605,8 @@ export class GameScene extends Phaser.Scene {
       }
     }
     if (this.player.stats.turretLevel > 0) t.addTurret();
+    // The restored signal patches the player up.
+    this.player.heal(TUNING.salvage.towerHeal);
 
     if (t.final) {
       this.win();

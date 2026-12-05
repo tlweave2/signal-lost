@@ -17,6 +17,8 @@ export class PauseScene extends Phaser.Scene {
   create(): void {
     this.modal = false;
     this.padPrev = this.input.gamepad?.pad1?.buttons.map((b) => b.pressed) ?? [];
+    // Draw above the HUD.
+    this.scene.bringToTop();
     const { width, height } = this.scale;
     sfx.setRepairHum(false);
     this.add.rectangle(0, 0, width, height, 0x020409, 0.7).setOrigin(0).setInteractive();

@@ -41,6 +41,7 @@ export class HudScene extends Phaser.Scene {
   private miniDyn!: Phaser.GameObjects.Graphics;
   private miniFrame!: Phaser.GameObjects.Graphics;
   private miniSize = 170;
+  private miniH = 170;
   private miniAt = 0;
 
   private bannerBox!: Phaser.GameObjects.Container;
@@ -142,7 +143,8 @@ export class HudScene extends Phaser.Scene {
     this.towerText.setPosition(width / 2, 44);
     this.promptText.setPosition(width / 2, height * (this.touch ? 0.62 : 0.7));
     this.fpsText.setPosition(width - 8, height - 6);
-    this.mini.resize(this.miniSize, this.miniSize).setPosition(width - this.miniSize - 16, 16);
+    this.miniH = Math.round((this.miniSize * this.state.map.height) / this.state.map.width);
+    this.mini.resize(this.miniSize, this.miniH).setPosition(width - this.miniSize - 16, 16);
     this.drawMiniBase();
     this.bannerBox.setPosition(width / 2, height * 0.24);
     this.bannerTitle.setFontSize(small ? 26 : 40);
@@ -156,9 +158,9 @@ export class HudScene extends Phaser.Scene {
     const size = this.miniSize;
     const m = this.state.map;
     const sx = size / m.width;
-    const sy = size / m.height;
+    const sy = this.miniH / m.height;
     const g = this.make.graphics({}, false);
-    g.fillStyle(0x0c1714, 1).fillRect(0, 0, size, size);
+    g.fillStyle(0x0c1714, 1).fillRect(0, 0, size, this.miniH);
     g.lineStyle(Math.max(1.5, 18 * sx), 0x3a3426, 1);
     for (const road of m.roads) {
       g.beginPath();
@@ -285,8 +287,15 @@ export class HudScene extends Phaser.Scene {
       const tx = dx > 0 ? (width - margin - px) / dx : (margin - px) / dx;
       const ty = dy > 0 ? (height - margin - py) / dy : (margin - py) / dy;
       const k = Math.min(Math.abs(tx), Math.abs(ty));
-      const ax = px + dx * k;
-      const ay = py + dy * k;
+      let ax = px + dx * k;
+      let ay = py + dy * k;
+      // Keep arrows off the minimap in the top-right corner.
+      const mx0 = this.mini.x - 30;
+      const my1 = this.mini.y + this.miniH + 30;
+      if (ax > mx0 && ay < my1) {
+        if (ay <= margin + 1) ax = mx0;
+        else ay = my1;
+      }
       const color = t.locked ? 0x6c7a80 : t.state === 'repairing' ? 0x5ef2ff : t.final ? 0xff4d5e : 0xffc46b;
       const size = t.final ? 15 : 12;
       g.fillStyle(color, 0.25).fillCircle(ax, ay, size + 8);
@@ -299,20 +308,22 @@ export class HudScene extends Phaser.Scene {
   // ------------------------------------------------------------------ minimap
 
   private miniPos(s: RunState, x: number, y: number): { x: number; y: number } {
-    return { x: this.mini.x + (x / s.map.width) * this.miniSize, y: this.mini.y + (y / s.map.height) * this.miniSize };
+    return { x: this.mini.x + (x / s.map.width) * this.miniSize, y: this.mini.y + (y / s.map.height) * this.miniH };
   }
 
   private drawMiniFog(s: RunState): void {
     const g = this.miniFog;
     g.clear();
     const n = 36;
+    const nj = Math.max(1, Math.round((n * this.miniH) / this.miniSize));
     const cw = this.miniSize / n;
+    const ch = this.miniH / nj;
     g.fillStyle(0x020406, 0.92);
     for (let i = 0; i < n; i++) {
-      for (let j = 0; j < n; j++) {
+      for (let j = 0; j < nj; j++) {
         const wx = ((i + 0.5) / n) * s.map.width;
-        const wy = ((j + 0.5) / n) * s.map.height;
-        if (!s.explored(wx, wy)) g.fillRect(this.mini.x + i * cw, this.mini.y + j * cw, Math.ceil(cw), Math.ceil(cw));
+        const wy = ((j + 0.5) / nj) * s.map.height;
+        if (!s.explored(wx, wy)) g.fillRect(this.mini.x + i * cw, this.mini.y + j * ch, Math.ceil(cw), Math.ceil(ch));
       }
     }
   }
@@ -345,13 +356,13 @@ export class HudScene extends Phaser.Scene {
     // Camera view and player.
     const v = s.cameraView;
     const tl = this.miniPos(s, v.x, v.y);
-    g.lineStyle(1, 0xe8f1f2, 0.35).strokeRect(tl.x, tl.y, (v.w / s.map.width) * size, (v.h / s.map.height) * size);
+    g.lineStyle(1, 0xe8f1f2, 0.35).strokeRect(tl.x, tl.y, (v.w / s.map.width) * size, (v.h / s.map.height) * this.miniH);
     const pp = this.miniPos(s, s.player.x, s.player.y);
     g.fillStyle(s.lightOn ? 0xffd8a0 : 0xe8f1f2, 1).fillCircle(pp.x, pp.y, 3);
 
     const f = this.miniFrame;
     f.clear();
-    f.lineStyle(2, 0x5ef2ff, 0.55).strokeRoundedRect(this.mini.x - 2, this.mini.y - 2, size + 4, size + 4, 4);
+    f.lineStyle(2, 0x5ef2ff, 0.55).strokeRoundedRect(this.mini.x - 2, this.mini.y - 2, size + 4, this.miniH + 4, 4);
   }
 
   // ------------------------------------------------------------------ hurt indicator

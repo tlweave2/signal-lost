@@ -50,8 +50,10 @@ export const TUNING = {
   salvage: {
     lifetime: 6.5,
     cellDropChance: 0.45,
-    kitDropChance: 0.08,
+    kitDropChance: 0.11,
     kitHeal: 18,
+    /** Health restored when a tower comes online. */
+    towerHeal: 30,
   },
   detection: {
     lightOnRange: 560,
@@ -84,7 +86,7 @@ export interface DroneSpec {
 }
 
 export const DRONES: Record<'scout' | 'gunner' | 'jammer' | 'carrier' | 'guardian', DroneSpec> = {
-  scout: { hp: 14, speed: 250, radius: 13, contactDamage: 9, score: 10 },
+  scout: { hp: 14, speed: 250, radius: 13, contactDamage: 7, score: 10 },
   gunner: { hp: 34, speed: 150, radius: 17, contactDamage: 6, score: 25 },
   jammer: { hp: 46, speed: 120, radius: 17, contactDamage: 6, score: 40 },
   carrier: { hp: 140, speed: 70, radius: 30, contactDamage: 14, score: 80 },

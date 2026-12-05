@@ -30,7 +30,7 @@ const KIND_WEIGHT: Record<DroneKind, number> = {
 /** Size of the wave a repair stage sets off. Grows with towers online and stage. */
 export function waveSize(ctx: WaveContext): number {
   const base = 3 + ctx.towersOnline * 1.6 + (ctx.stage - 1) * 1.4;
-  const finalBonus = ctx.isFinalTower ? 4 : 0;
+  const finalBonus = ctx.isFinalTower ? 3 : 0;
   return Math.round(base + finalBonus);
 }
 
