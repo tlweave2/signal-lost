@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint .",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "build:page": "tsc && node scripts/build-artifact.mjs"
   },
   "keywords": [],
   "author": "",
