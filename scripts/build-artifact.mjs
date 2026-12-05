@@ -1,3 +1,4 @@
+/* global process */
 // Builds a small copy of the game for hosting as a page: Phaser loads from a CDN
 // (pinned, with a subresource integrity hash) and only the game's own code ships.
 import { build } from 'vite';
@@ -37,4 +38,4 @@ const page = readFileSync('index.html', 'utf8').replace(
 );
 if (!page.includes('game.js')) throw new Error('could not place the game script in index.html');
 writeFileSync(`${outDir}/index.html`, page);
-console.log(`built ${outDir}/ with Phaser ${version} from the CDN`);
+process.stdout.write(`built ${outDir}/ with Phaser ${version} from the CDN\n`);
